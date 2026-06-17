@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aura Beauty | Premium E-Commerce</title>
+    <style>
+        :root {
+            --wm-green: #83b735;
+            --wm-dark: #1a1a1a;
+            --wm-gray: #f9f9f9;
+            --wm-border: #e2e2e2;
+            --text-main: #333333;
+            --text-muted: #777777;
+            --rose-hot: #e11d48;
+            --transition: all 0.25s ease-in-out;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Lato', 'Segoe UI', sans-serif; }
+        body { background-color: #ffffff; color: var(--text-main); }
+
+        /* AUTH SCREEN LOCKER */
+        .auth-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); z-index: 9999; display: flex; align-items: center; justify-content: center; }
+        .auth-card { background: white; width: 100%; max-width: 400px; padding: 40px 30px; border-radius: 4px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); border-top: 4px solid var(--wm-green); text-align: center; }
+        .auth-card h2 { font-size: 24px; font-weight: 800; color: var(--wm-dark); margin-bottom: 25px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .auth-form-group { margin-bottom: 15px; text-align: left; }
+        .auth-form-group label { display: block; font-size: 13px; font-weight: 700; color: var(--text-main); margin-bottom: 5px; }
+        .auth-form-group input { width: 100%; padding: 12px 15px; border: 1px solid var(--wm-border); border-radius: 4px; outline: none; font-size: 14px; transition: var(--transition); }
+        .auth-form-group input:focus { border-color: var(--wm-green); }
+        .auth-submit-btn { width: 100%; background: var(--wm-dark); color: white; padding: 14px; border: none; border-radius: 4px; font-size: 14px; font-weight: 700; cursor: pointer; text-transform: uppercase; transition: var(--transition); margin-top: 10px; }
+        .auth-submit-btn:hover { background: var(--wm-green); }
+        .auth-switch-text { font-size: 13px; color: var(--text-muted); margin-top: 20px; }
+        .auth-switch-text a { color: var(--wm-green); font-weight: 700; text-decoration: none; }
+
+        /* TOP BANNER */
+        .top-bar { background: var(--wm-dark); color: #aaa; font-size: 12px; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; font-weight: 600; min-height: 38px; }
+        .top-bar-links a { color: #aaa; text-decoration: none; margin-left: 15px; }
+        .top-bar-links a:hover { color: white; }
+        .user-welcome-info { display: flex; align-items: center; gap: 10px; color: #fff; }
+        .logout-btn { background: var(--rose-hot); color: white; border: none; padding: 3px 8px; border-radius: 3px; cursor: pointer; font-size: 11px; font-weight: 700; }
+
+        /* TOAST NOTIFICATION */
+        .toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+        .toast { background: var(--wm-dark); color: white; padding: 14px 20px; border-radius: 4px; box-shadow: 0 5px 15px rgba(0,0,0,0.15); border-left: 4px solid var(--wm-green); animation: slideIn 0.3s forwards; }
+        @keyframes slideIn { from { transform: translateX(120%); } to { transform: translateX(0); } }
+
+        /* MAIN HEADER */
+        header { background: white; border-bottom: 1px solid var(--wm-border); position: sticky; top: 0; z-index: 1000; }
+        .header-container { max-width: 1400px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 20px; gap: 20px; }
+        .logo { font-size: 28px; font-weight: 900; color: var(--wm-dark); letter-spacing: 1px; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+        .logo span { color: var(--wm-green); }
+        .search-box { flex: 1; max-width: 600px; display: flex; border: 2px solid var(--wm-border); border-radius: 4px; overflow: hidden; }
+        .search-box input { width: 100%; padding: 12px 15px; border: none; outline: none; font-size: 14px; }
+        .search-box button { background: var(--wm-dark); color: white; border: none; padding: 0 25px; cursor: pointer; font-weight: bold; }
+        .search-box button:hover { background: var(--wm-green); }
+        .header-actions { display: flex; align-items: center; gap: 20px; font-size: 14px; font-weight: 700; }
+        .cart-trigger { cursor: pointer; background: var(--wm-green); color: white; padding: 10px 18px; border-radius: 4px; position: relative; transition: var(--transition); }
+        .cart-trigger:hover { background: #72a22a; }
+        .cart-badge { position: absolute; top: -8px; right: -8px; background: var(--wm-dark); color: white; font-size: 11px; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+
+        /* NAVIGATION BAR */
+        .nav-bar { background: var(--wm-gray); border-bottom: 1px solid var(--wm-border); }
+        .nav-container { max-width: 1400px; margin: 0 auto; display: flex; gap: 30px; padding: 0 20px; }
+        .nav-link { padding: 15px 0; color: var(--wm-dark); text-decoration: none; font-size: 14px; font-weight: 700; text-transform: uppercase; cursor: pointer; border-bottom: 2px solid transparent; transition: var(--transition); }
+        .nav-link:hover, .nav-link.active { color: var(--wm-green); border-bottom-color: var(--wm-green); }
+
+        /* LAYOUT HOOK */
+        .store-layout { max-width: 1400px; margin: 30px auto; padding: 0 20px; display: grid; grid-template-columns: 280px 1fr; gap: 30px; }
+        @media(max-width: 968px) { .store-layout { grid-template-columns: 1fr; } .sidebar-filter { display: none; } }
+
+        /* FILTER MENU SIDEBAR */
+        .sidebar-filter { background: white; border: 1px solid var(--wm-border); border-radius: 4px; padding: 20px; }
+        .filter-section { margin-bottom: 30px; }
+        .filter-title { font-size: 14px; font-weight: 800; text-transform: uppercase; margin-bottom: 15px; padding-bottom: 8px; border-bottom: 2px solid var(--wm-dark); color: var(--wm-dark); }
+        .filter-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+        .filter-item { font-size: 14px; color: var(--text-muted); cursor: pointer; transition: var(--transition); display: flex; justify-content: space-between; }
+        .filter-item:hover, .filter-item.active { color: var(--wm-green); font-weight: 700; }
+
+        /* MAIN PRODUCT CONTROLS */
+        .grid-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid var(--wm-border); padding-bottom: 15px; }
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 25px; }
+
+        /* PRODUCT CARD STRUCTURE */
+        .product-card { background: white; border: 1px solid var(--wm-border); position: relative; display: flex; flex-direction: column; transition: var(--transition); cursor: pointer; text-align: center; padding: 15px; }
+        .product-card:hover { border-color: #b1b1b1; box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+        
+        /* BADGES */
+        .badge { position: absolute; top: 15px; left: 15px; color: white; padding: 4px 10px; font-size: 11px; font-weight: 700; border-radius: 50px; z-index: 10; text-transform: uppercase; }
+        .badge.hot { background: var(--rose-hot); }
+        .badge.sale { background: var(--wm-green); }
+
+        .image-container { width: 100%; height: 250px; display: flex; align-items: center; justify-content: center; margin-bottom: 15px; overflow: hidden; background: #fff; }
+        .image-container img { max-width: 100%; max-height: 100%; object-fit: contain; transition: transform 0.4s; }
+        .product-card:hover .image-container img { transform: scale(1.06); }
+
+        .brand-tag { font-size: 11px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 5px; font-weight: 600; letter-spacing: 0.5px; }
+        .product-title { font-size: 14px; font-weight: 600; color: var(--wm-dark); margin-bottom: 8px; height: 40px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; }
+        .rating { color: #fbbf24; font-size: 12px; margin-bottom: 10px; }
+        
+        .price-wrapper { margin-top: auto; display: flex; justify-content: center; gap: 10px; align-items: center; margin-bottom: 10px; }
+        .old-price { font-size: 13px; color: var(--text-muted); text-decoration: line-through; }
+        .current-price { font-size: 16px; font-weight: 800; color: var(--wm-green); }
+        
+        .add-to-cart-overlay { width: 100%; background: var(--wm-dark); color: white; padding: 10px; font-size: 13px; font-weight: 700; border: none; border-radius: 4px; cursor: pointer; transition: var(--transition); }
+        .add-to-cart-overlay:hover { background: var(--wm-green); }
+
+        /* DETAIL MODAL */
+        .detail-modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 95%; max-width: 1100px; background: white; border-radius: 4px; box-shadow: 0 30px 70px rgba(0,0,0,0.25); z-index: 3500; display: none; overflow: hidden; border: 1px solid var(--wm-border); }
+        .modal-body-scroll { max-height: 90vh; overflow-y: auto; padding: 40px; }
+        .modal-close { position: absolute; top: 15px; right: 20px; font-size: 32px; cursor: pointer; color: #aaa; border: none; background: none; z-index: 10; }
+        .modal-close:hover { color: black; }
+        
+        /* TOP ROW MATRIX */
+        .modal-main-row { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-bottom: 40px; }
+        @media(max-width: 768px) { .modal-main-row { grid-template-columns: 1fr; } }
+        .modal-gallery { display: flex; align-items: center; justify-content: center; border: 1px solid var(--wm-border); background: #fff; padding: 20px; height: 400px; }
+        .modal-gallery img { max-width: 100%; max-height: 100%; object-fit: contain; }
+        
+        /* RIGHT DETAILS SIDE */
+        .modal-info-side { display: flex; flex-direction: column; }
+        .modal-price-box { font-size: 26px; font-weight: 800; color: var(--wm-green); margin: 15px 0; display: flex; align-items: center; gap: 15px; }
+        .modal-qty-row { display: flex; gap: 15px; align-items: center; margin: 20px 0; border-bottom: 1px solid var(--wm-border); padding-bottom: 25px; }
+        .qty-input-box { display: flex; border: 1px solid var(--wm-border); align-items: center; border-radius: 4px; }
+        .qty-input-box button { width: 35px; height: 40px; background: none; border: none; cursor: pointer; font-size: 16px; }
+        .qty-input-box input { width: 45px; text-align: center; border: none; font-weight: bold; outline: none; }
+
+        /* TABS SPECIFICATION */
+        .tabs-header { display: flex; justify-content: center; gap: 30px; border-top: 1px solid var(--wm-border); border-bottom: 1px solid var(--wm-border); margin-top: 20px; background: var(--wm-gray); }
+        .tab-btn { padding: 15px 20px; font-weight: 700; text-transform: uppercase; font-size: 14px; border: none; background: none; cursor: pointer; color: var(--text-muted); border-bottom: 3px solid transparent; }
+        .tab-btn.active { color: var(--wm-dark); border-bottom-color: var(--wm-green); }
+        .tab-content-panel { padding: 30px 0; display: none; line-height: 1.7; color: #555; }
+        .tab-content-panel.active { display: block; }
+
+        /* REALISTIC COMMENT SYSTEM */
+        .review-card { border-bottom: 1px solid var(--wm-border); padding: 15px 0; display: flex; flex-direction: column; gap: 5px; }
+        .star-rating-select { display: flex; gap: 5px; font-size: 22px; color: #cbd5e1; margin-bottom: 10px; cursor: pointer; }
+        .star-rating-select .star.active { color: #fbbf24; }
+
+        /* ABOUT US SECTION */
+        .about-section { max-width: 1000px; margin: 40px auto; padding: 40px 20px; display: none; line-height: 1.8; }
+        .about-section h2 { margin-bottom: 20px; color: var(--wm-dark); font-size: 28px; border-bottom: 2px solid var(--wm-green); padding-bottom: 10px; }
+
+        /* SIDEBAR CART & WINDOWS */
+        .sidebar-cart { position: fixed; top: 0; right: -460px; width: 440px; height: 100%; background: white; box-shadow: -10px 0 40px rgba(0,0,0,0.1); transition: right 0.3s ease; z-index: 2000; padding: 30px; display: flex; flex-direction: column; border-left: 1px solid var(--wm-border); }
+        .sidebar-cart.open { right: 0; }
+        .cart-items-list { list-style: none; overflow-y: auto; flex-grow: 1; margin-top: 20px; }
+        .item-card { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid var(--wm-border); }
+
+        .modal-view { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 90%; max-width: 500px; background: white; padding: 30px; border-radius: 4px; box-shadow: 0 25px 50px rgba(0,0,0,0.15); z-index: 3000; display: none; border: 1px solid var(--wm-border); }
+        .group-item { margin-bottom: 15px; }
+        .group-item label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+        .group-item input, .group-item textarea { width: 100%; padding: 10px; border: 1px solid var(--wm-border); border-radius: 4px; outline: none; }
+
+        .global-blur { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.3); backdrop-filter: blur(3px); z-index: 1500; display: none; }
+        .global-blur.show { display: block; }
+        footer { background: var(--wm-dark); color: #888; padding: 40px 20px; text-align: center; font-size: 13px; margin-top: 60px; border-top: 4px solid var(--wm-green); }
+    </style>
+</head>
+<body>
+
+    <!-- SİTE GİRİŞ DUVARI (Giriş Yapılana Kadar Ekranda Kalır) -->
+    <div class="auth-overlay" id="authOverlay">
+        <!-- Giriş Formu Kartı -->
+        <div class="auth-card" id="loginCard">
+            <h2>Aura Beauty Giriş</h2>
+            <div class="auth-form-group">
+                <label>E-Posta Adresiniz</label>
+                <input type="email" id="loginEmail" placeholder="ornek@mail.com">
+            </div>
+            <div class="auth-form-group">
+                <label>Şifreniz</label>
+                <input type="password" id="loginPassword" placeholder="••••••••">
+            </div>
+            <button class="auth-submit-btn" onclick="handleLogin()">Giriş Yap</button>
+            <p class="auth-switch-text">Hesabınız yok mu? <a href="#" onclick="switchAuthCard('register')">Hemen Kayıt Olun</a></p>
+        </div>
+
+        <!-- Kayıt Formu Kartı (Başlangıçta Gizli) -->
+        <div class="auth-card" id="registerCard" style="display: none;">
+            <h2>Yeni Hesap Oluştur</h2>
+            <div class="auth-form-group">
+                <label>Kullanıcı Adınız (Yorumlarda Görünecek)</label>
+                <input type="text" id="registerUsername" placeholder="Adınız Soyadınız veya Nick">
+            </div>
+            <div class="auth-form-group">
+                <label>E-Posta Adresiniz</label>
+                <input type="email" id="registerEmail" placeholder="ornek@mail.com">
+            </div>
+            <div class="auth-form-group">
+                <label>Şifreniz</label>
+                <input type="password" id="registerPassword" placeholder="••••••••">
+            </div>
+            <button class="auth-submit-btn" onclick="handleRegister()">Kayıt Ol</button>
+            <p class="auth-switch-text">Zaten hesabınız var mı? <a href="#" onclick="switchAuthCard('login')">Giriş Yapın</a></p>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <div class="global-blur" id="globalBlur" onclick="closeAllPanels()"></div>
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+        <div class="user-welcome-info" id="userWelcomeZone"></div>
+        <div class="top-bar-links">
+            <a href="#" onclick="showAboutPage()">Hakkımızda</a>
+        </div>
+    </div>
+
+    <!-- MAIN HEADER -->
+    <header>
+        <div class="header-container">
+            <div class="logo" onclick="showStorePage()">AURA<span>BEAUTY</span></div>
+            <div class="search-box">
+                <input type="text" id="searchInput" oninput="runFilters()" placeholder="Kozmetik ürün veya marka ara...">
+                <button onclick="runFilters()">ARA</button>
+            </div>
+            <div class="header-actions">
+                <span onclick="showAboutPage()" style="cursor:pointer;">HAKKIMIZDA</span>
+                <div class="cart-trigger" onclick="toggleCartSidebar()">
+                    🛒 SEPET <span class="cart-badge" id="cartCount">0</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- NAVIGATION MENU -->
+    <div class="nav-bar">
+        <div class="nav-container">
+            <div class="nav-link active" id="navHome" onclick="showStorePage()">Anasayfa Mağaza</div>
+            <div class="nav-link" id="navPop" onclick="filterByTag('popular')">En Popüler Ürünler</div>
+            <div class="nav-link" id="navSale" onclick="filterByTag('sale')">İndirimli Fırsatlar</div>
+        </div>
+    </div>
+
+    <!-- HAKKIMIZDA SAYFASI -->
+    <div class="about-section" id="aboutSection">
+        <h2>Biz Kimiz?</h2>
+        <p>Aura Beauty, en modern e-ticaret altyapısını kişisel bakım ve kozmetik dünyasıyla birleştirmek amacıyla kurulmuştur. Makyaj, Cilt Bakımı, Saç Bakımı ve Dermokozmetik kategorilerinde dünya çapındaki lüks ve güvenilir markaları en şeffaf içerik ve orijinal ürün garantisiyle sizlerle buluşturuyoruz.</p>
+        <p style="margin-top:15px;">Müşteri memnuniyetini odak noktamıza alarak, en üst kalitede arayüz bileşenleri ve akıllı filtreleme sistemleriyle alışveriş deneyimini en kusursuz haline getirmeyi hedefliyoruz.</p>
+    </div>
+
+    <!-- ANA MAĞAZA KATMANI -->
+    <div class="store-layout" id="mainStoreContent">
+        <aside class="sidebar-filter">
+            <div class="filter-section">
+                <h3 class="filter-title">Kategoriler</h3>
+                <ul class="filter-list" id="categoryFilterList">
+                    <li class="filter-item active" onclick="selectMainCategory('all', this)">Tüm Ürünler</li>
+                    <li class="filter-item" onclick="selectMainCategory('makyaj', this)">Makyaj</li>
+                    <li class="filter-item" onclick="selectMainCategory('cilt', this)">Cilt Bakımı</li>
+                    <li class="filter-item" onclick="selectMainCategory('vucut', this)">Vücut Bakımı</li>
+                    <li class="filter-item" onclick="selectMainCategory('sac', this)">Saç Bakımı</li>
+                    <li class="filter-item" onclick="selectMainCategory('parfum', this)">Parfüm</li>
+                    <li class="filter-item" onclick="selectMainCategory('dermo', this)">Dermokozmetik</li>
+                </ul>
+            </div>
+            <div class="filter-section">
+                <h3 class="filter-title">Alt Segmentler</h3>
+                <ul class="filter-list" id="subCategoryFilterList"></ul>
+            </div>
+        </aside>
+
+        <main>
+            <div class="grid-header">
+                <span style="font-size:14px; font-weight:600; color:var(--text-muted);" id="matchCounter">50 ürün listeleniyor</span>
+                <select id="sortSelect" onchange="runFilters()" style="padding:10px; border:1px solid var(--wm-border); background:white; outline:none; font-size:13px; font-weight:600;">
+                    <option value="default">Varsayılan Sıralama</option>
+                    <option value="low">Fiyat: Düşükten Yükseğe</option>
+                    <option value="high">Fiyat: Yüksekten Düşüğe</option>
+                </select>
+            </div>
+            <div class="product-grid" id="productGrid"></div>
+        </main>
+    </div>
+
+    <!-- DETAY MODALI -->
+    <div class="detail-modal" id="productDetailModal">
+        <button class="modal-close" onclick="closeAllPanels()">×</button>
+        <div class="modal-body-scroll" id="modalDynamicBody"></div>
+    </div>
+
+    <!-- SIDEBAR SEPETİM -->
+    <div class="sidebar-cart" id="sidebarCart">
+        <h3 style="border-bottom:2px solid var(--wm-dark); padding-bottom:15px; font-size:18px;">Alışveriş Sepeti</h3>
+        <ul class="cart-items-list" id="cartItemsList"></ul>
+        <div style="border-top:1px solid var(--wm-border); padding-top:20px; margin-top:15px;">
+            <div style="display:flex; justify-content:space-between; font-weight:800; margin-bottom:20px; font-size:16px;">
+                <span>Ara Toplam:</span>
+                <span><span id="cartTotal">0.00</span> TL</span>
+            </div>
+            <button class="add-to-cart-overlay" style="padding:15px; font-size:14px;" onclick="openCheckoutModal()">SİPARİŞİ TAMAMLA</button>
+        </div>
+    </div>
+
+    <!-- ÖDEME FORMU -->
+    <div class="modal-view" id="checkoutModal">
+        <h3 style="margin-bottom:15px; border-bottom:1px solid var(--wm-border); padding-bottom:10px;">Güvenli Ödeme</h3>
+        <div class="group-item"><label>Adınız Soyadınız</label><input type="text" id="clientName"></div>
+        <div class="group-item"><label>Teslimat Adresi</label><textarea id="clientAddress" rows="2"></textarea></div>
+        <div class="group-item"><label>Kredi Kartı Numarası</label><input type="text" placeholder="xxxx xxxx xxxx xxxx"></div>
+        <div style="font-size:18px; font-weight:800; color:var(--wm-green); margin:20px 0;">Ödenecek Tutar: <span id="modalTotal">0.00</span> TL</div>
+        <button class="add-to-cart-overlay" style="padding:12px;" onclick="executeFinalOrder()">ÖDEMEYİ ONAYLA</button>
+    </div>
+
+    <footer>
+        &copy; 2026 Aura Beauty Hub | Premium Kozmetik Deneyimi Platformu.
+    </footer>
+
+    <script>
+        const products = [
+            // MAKYAJ
+            { id: 1, brand: "L'Oreal Paris", name: "Telescopic Mascara Carbon Black", price: 349, oldPrice: 420, cat: "makyaj", sub: "Maskara", tag: "popular", rating: 4.7, img: "https://images.unsplash.com/photo-1631214503951-37503333950f?q=80&w=600&auto=format&fit=crop", desc: "Kirpikleri tek tek ayıran, ekstrem uzatma etkili ikonik karbon siyah maskara." },
+            { id: 2, brand: "Maybelline", name: "Super Stay Matte Ink Likit Ruj", price: 289, oldPrice: 360, cat: "makyaj", sub: "Ruj", tag: "sale", rating: 4.5, img: "https://images.unsplash.com/photo-1586495777744-4413f21062fa?q=80&w=600&auto=format&fit=crop", desc: "16 saate kadar kalıcı, yeme ve içmeye dayanıklı mat likit ruj serisi." },
+            { id: 3, brand: "NYX Professional", name: "Control Freak Kaş Maskarası", price: 245, oldPrice: null, cat: "makyaj", sub: "Kaş", tag: "none", rating: 4.2, img: "https://images.unsplash.com/photo-1596462502278-27bfdc403348?q=80&w=600&auto=format&fit=crop", desc: "Kaşları sabitleyen, ağırlık yapmayan şeffaf profesyonel jel formül." },
+            { id: 4, brand: "Flormar", name: "Smooth Touch Toz Allık Rose Pink", price: 179, oldPrice: 220, cat: "makyaj", sub: "Allık", tag: "sale", rating: 4.3, img: "https://images.unsplash.com/photo-1625093742435-6fa192b6fb10?q=80&w=600&auto=format&fit=crop", desc: "Yanaklara doğal, taze ve kadifemsi bir pembe ton katan ince yapılı allık." },
+            { id: 5, brand: "Mac Cosmetics", name: "Prep + Prime Fix+ Sabitleyici Sprey", price: 620, oldPrice: null, cat: "makyaj", sub: "Sabitleyici", tag: "popular", rating: 4.9, img: "https://images.unsplash.com/photo-1512496015851-a90fb38ba796?q=80&w=600&auto=format&fit=crop", desc: "Makyajı sabitleyen, cildi tazeleyen ve nemlendiren hafif yapılı sprey sis." },
+            { id: 6, brand: "Maybelline", name: "Instant Anti Age Eraser Kapatıcı", price: 319, oldPrice: 390, cat: "makyaj", sub: "Kapatıcı", tag: "sale", rating: 4.6, img: "https://images.unsplash.com/photo-1617897903246-719242758050?q=80&w=600&auto=format&fit=crop", desc: "Göz altı morluklarını mükemmel şekilde gizleyen, ikonik sünger aplikatörlü kapatıcı." },
+            { id: 7, brand: "Estee Lauder", name: "Double Wear Stay Fondöten", price: 1450, oldPrice: null, cat: "makyaj", sub: "Fondöten", tag: "popular", rating: 4.8, img: "https://images.unsplash.com/photo-1608248597481-496100c8c836?q=80&w=600&auto=format&fit=crop", desc: "24 saat kalıcı, kusursuz mat bitiş sunan yüksek kapatıcılıklı lüks fondöten." },
+            { id: 8, brand: "Revolution", name: "Reloaded Velvet Far Paleti", price: 399, oldPrice: 499, cat: "makyaj", sub: "Far Paleti", tag: "sale", rating: 4.1, img: "https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?q=80&w=600&auto=format&fit=crop", desc: "Yüksek pigmentli, kolay dağılan sıcak zemin ve ışıltılı toprak tonları." },
+            { id: 9, brand: "Pastel", name: "Liquid Glow Aydınlatıcı", price: 195, oldPrice: null, cat: "makyaj", sub: "Aydınlatıcı", tag: "none", rating: 4.4, img: "https://images.unsplash.com/photo-1515688594390-b649af70d282?q=80&w=600&auto=format&fit=crop", desc: "Cilde doğal ıslak bir ışıltı kazandıran likit formüllü aydınlatıcı." },
+            
+            // CİLT BAKIMI
+            { id: 10, brand: "The Purest Solutions", name: "AHA 10% + BHA 2% Peeling Serum", price: 320, oldPrice: 390, cat: "cilt", sub: "Serum", tag: "popular", rating: 4.7, img: "https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?q=80&w=600&auto=format&fit=crop", desc: "Cilt tonunu eşitlemeye ve gözenekleri arındırmaya yardımcı kırmızı peeling serum." },
+            { id: 11, brand: "CeraVe", name: "Nemlendirici Krem (Kuru Ciltler)", price: 449, oldPrice: null, cat: "cilt", sub: "Nemlendirici", tag: "none", rating: 4.8, img: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?q=80&w=600&auto=format&fit=crop", desc: "3 temel seramid içeren, cildin koruyucu bariyerini onaran yoğun nemlendirici." },
+            { id: 12, brand: "The Ordinary", name: "Niacinamide 10% + Zinc 1%", price: 480, oldPrice: 550, cat: "cilt", sub: "Serum", tag: "sale", rating: 4.6, img: "https://images.unsplash.com/photo-1573575154488-fec9e6020be4?q=80&w=600&auto=format&fit=crop", desc: "Cilt pürüzlerini ve yüksek sebum üretimini dengeleyen gözenek karşıtı serum." },
+            { id: 13, brand: "Garnier", name: "Micellar Kusursuz Temizleme Suyu", price: 149, oldPrice: null, cat: "cilt", sub: "Yüz Yıkama", tag: "none", rating: 4.5, img: "https://images.unsplash.com/photo-1556228720-195a672e8a03?q=80&w=600&auto=format&fit=crop", desc: "Makyajı derinlemesine temizleyen, cildi durulama gerektirmeden arındıran micellar su." },
+            { id: 14, brand: "Cosrx", name: "Advanced Snail 96 Mucin Essence", price: 690, oldPrice: 800, cat: "cilt", sub: "Tonik", tag: "popular", rating: 4.9, img: "https://images.unsplash.com/photo-1608248597481-496100c8c836?q=80&w=600&auto=format&fit=crop", desc: "%96 oranında salyangoz sıvısı içeren, cildi derinlemesine onaran kült esans." },
+            { id: 15, brand: "Beauty of Joseon", name: "Relief Sun Rice SPF50+", price: 580, oldPrice: null, cat: "cilt", sub: "Güneş Kremi", tag: "popular", rating: 4.8, img: "https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?q=80&w=600&auto=format&fit=crop", desc: "Pirinç özleri içeren, beyazlık bırakmayan, hafif yapılı popüler güneş kremi." },
+            { id: 16, brand: "Frudia", name: "Citrus Brightening Tonik", price: 310, oldPrice: 380, cat: "cilt", sub: "Tonik", tag: "sale", rating: 4.2, img: "https://images.unsplash.com/photo-1556229174-5e42a09e45af?q=80&w=600&auto=format&fit=crop", desc: "Narenciye özleri ile mat cilde anında energy ve aydınlık veren yüz toniği." },
+            { id: 17, brand: "Maruderm", name: "Centella Asiatica Jel Krem", price: 240, oldPrice: null, cat: "cilt", sub: "Nemlendirici", tag: "none", rating: 4.3, img: "https://images.unsplash.com/photo-1601612628452-9e99ced43524?q=80&w=600&auto=format&fit=crop", desc: "Bariyer güçlendirici Centella özü içeren, hassas ciltler için yatıştırıcı formül." },
+            { id: 18, brand: "Anua", name: "Heartleaf 77% Soothing Toner", price: 720, oldPrice: 850, cat: "cilt", sub: "Tonik", tag: "popular", rating: 4.9, img: "https://images.unsplash.com/photo-1532413992378-f169ac26ffd0?q=80&w=600&auto=format&fit=crop", desc: "Kızarıklık giderici ve sivilce yatıştırıcı %77 Akasya özlü meşhur tonik." },
+
+            // VÜCUT BAKIMI
+            { id: 19, brand: "Nivea", name: "Pürüzsüzleştirici Shea Vücut Sütü", price: 185, oldPrice: null, cat: "vucut", sub: "Losyon", tag: "none", rating: 4.4, img: "https://images.unsplash.com/photo-1515377905703-c4788e51af15?q=80&w=600&auto=format&fit=crop", desc: "48 saat derinlemesine nemlendirme sağlayan, shea yağlı lüks vücut sütü." },
+            { id: 20, brand: "The Body Shop", name: "Satsuma Canlandırıcı Duş Jeli", price: 210, oldPrice: 260, cat: "vucut", sub: "Duş Jeli", tag: "sale", rating: 4.5, img: "https://images.unsplash.com/photo-1607006342465-b106f2d24268?q=80&w=600&auto=format&fit=crop", desc: "Gerçek mandalina yağı içeren, tüm vücuda tazeleyici narenciye kokusu veren jel." },
+            { id: 21, brand: "Vaseline", name: "Cocoa Radiant Jel Vücut Yağı", price: 230, oldPrice: null, cat: "vucut", sub: "Vücut Yağı", tag: "none", rating: 4.6, img: "https://images.unsplash.com/photo-1614859324967-bdf461fba769?q=80&w=600&auto=format&fit=crop", desc: "Kakao yağı içeren, cilde yoğun ışıltı ve nem kazandıran kuru yağ formülü." },
+            { id: 22, brand: "Bath & Body Works", name: "A Thousand Wishes Losyon", price: 460, oldPrice: 580, cat: "vucut", sub: "Losyon", tag: "popular", rating: 4.8, img: "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?q=80&w=600&auto=format&fit=crop", desc: "Şampanya ve pembe krema notalarıyla zenginleştirilmiş ikonik parfüm losyonu." },
+            { id: 23, brand: "Bioderma", name: "Atoderm Intensive Gel-Cream", price: 540, oldPrice: null, cat: "vucut", sub: "Krem", tag: "none", rating: 4.7, img: "https://images.unsplash.com/photo-1626806787426-5910811b6325?q=80&w=600&auto=format&fit=crop", desc: "Çok kuru ve atopik vücutlar için kaşıntı karşıtı ferahlatıcı jel krem." },
+            { id: 24, brand: "Rituals", name: "The Ritual of Sakura Peeling", price: 680, oldPrice: 790, cat: "vucut", sub: "Peeling", tag: "popular", rating: 4.9, img: "https://images.unsplash.com/photo-1567894340315-735d7c361db0?q=80&w=600&auto=format&fit=crop", desc: "Kiraz çiçeği ve organik pirinç sütlü, ölü derileri arındıran şeker peelingi." },
+            { id: 25, brand: "Dove", name: "Pomegranate & Shea Yoğun Peeling", price: 165, oldPrice: null, cat: "vucut", sub: "Peeling", tag: "none", rating: 4.4, img: "https://images.unsplash.com/photo-1590156546946-ce55a12a6a5d?q=80&w=600&auto=format&fit=crop", desc: "Nar çekirdeği özlü, duşta pürüzsüzleştirici kremsi vücut peelingi." },
+            { id: 26, brand: "Ceramedx", name: "Ultra-Moisturizing Cream Body Wash", price: 390, oldPrice: 450, cat: "vucut", sub: "Duş Jeli", tag: "sale", rating: 4.2, img: "https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?q=80&w=600&auto=format&fit=crop", desc: "Bitkisel seramidlerle formüle edilmiş, sabun içermeyen hassas vücut yıkama kremi." },
+
+            // SAÇ BAKIMI
+            { id: 27, brand: "Elseve", name: "Mucizevi Yağ Güzelleştirici Krem", price: 165, oldPrice: null, cat: "sac", sub: "Saç Kremi", tag: "none", rating: 4.5, img: "https://images.unsplash.com/photo-1526947425960-945c6e72858f?q=80&w=600&auto=format&fit=crop", desc: "6 değerli çiçek özü yağı içeren, durulanmayan besleyici saç kremi." },
+            { id: 28, brand: "Olaplex", name: "No.3 Hair Perfector Bağ Onarıcı", price: 980, oldPrice: 1200, cat: "sac", sub: "Maske", tag: "popular", rating: 4.9, img: "https://images.unsplash.com/photo-1562322140-8baeececf3df?q=80&w=600&auto=format&fit=crop", desc: "Yıpranmış bağları içeriden onaran, kimyasal işlemler görmüş saçlar için kült maske." },
+            { id: 29, brand: "Urban Care", name: "Argan Oil & Keratin Şampuan", price: 195, oldPrice: 240, cat: "sac", sub: "Şampuan", tag: "sale", rating: 4.3, img: "https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?q=80&w=600&auto=format&fit=crop", desc: "Kırılgan ve yıpranmış saçlar için yoğun keratin destekli şampuan." },
+            { id: 30, brand: "Gisou", name: "Honey Infused Hair Oil Mini", price: 1100, oldPrice: null, cat: "sac", sub: "Saç Yağı", tag: "popular", rating: 4.8, img: "https://images.unsplash.com/photo-1608248597481-496100c8c836?q=80&w=600&auto=format&fit=crop", desc: "Mirsalehi arı kovanlarından gelen saf balla üretilmiş premium parlaklık yağı." },
+            { id: 31, brand: "Kérastase", name: "Chronologiste Gençleştirici Şampuan", price: 850, oldPrice: 1050, cat: "sac", sub: "Şampuan", tag: "popular", rating: 4.9, img: "https://images.unsplash.com/photo-1519735777090-ec97162ec268?q=80&w=600&auto=format&fit=crop", desc: "Saç derisini ve tellerini canlandıran, hiyalüronik asit içeren lüks bakım şampuanı." },
+            { id: 32, brand: "Moroccanoil", name: "Intensive Hydrating Saç Maskesi", price: 790, oldPrice: null, cat: "sac", sub: "Maske", tag: "none", rating: 4.7, img: "https://images.unsplash.com/photo-1605497746444-1f23bfa0c388?q=80&w=600&auto=format&fit=crop", desc: "Zengin argan yağı formüllü, kuru saçları 5 dakikada canlandıran nem maskesi." },
+            { id: 33, brand: "Ogx", name: "Biotin & Collagen Dolgunlaştırıcı", price: 275, oldPrice: 340, cat: "sac", sub: "Şampuan", tag: "sale", rating: 4.4, img: "https://images.unsplash.com/photo-1527799851257-3593a844a852?q=80&w=600&auto=format&fit=crop", desc: "İnce telli saçları kökten uca dolgunlaştıran ve hacim veren özel formül." },
+            { id: 34, brand: "Schwarzkopf", name: "Got2b Glued Sabitleyici Jel", price: 240, oldPrice: null, cat: "sac", sub: "Şekillendirici", tag: "none", rating: 4.6, img: "https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?q=80&w=600&auto=format&fit=crop", desc: "Saçları beton gibi sabitleyen, rüzgara ve neme dayanıklı ekstrem jöle." },
+
+            // PARFÜM
+            { id: 35, brand: "Yves Saint Laurent", name: "Libre EDP Kadın Parfümü 90ml", price: 3950, oldPrice: 4500, cat: "parfum", sub: "Kadın Parfüm", tag: "popular", rating: 4.9, img: "https://images.unsplash.com/photo-1541643600914-78b084683601?q=80&w=600&auto=format&fit=crop", desc: "Fas lavantası ve portakal çiçeğinin mükemmel uyumu, özgür kadınların kokusu." },
+            { id: 36, brand: "Bleu De Chanel", name: "Chanel EDP Erkek Parfümü", price: 4400, oldPrice: null, cat: "parfum", sub: "Erkek Parfüm", tag: "popular", rating: 4.8, img: "https://images.unsplash.com/photo-1523293182086-7651a899d37f?q=80&w=600&auto=format&fit=crop", desc: "Okyanus ferahlığı ve yoğun odunsu notaların zamansız erkeksi birleşimi." },
+            { id: 37, brand: "Dior", name: "Sauvage EDT Erkek Parfümü", price: 3800, oldPrice: 4200, cat: "parfum", sub: "Erkek Parfüm", tag: "popular", rating: 4.7, img: "https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?q=80&w=600&auto=format&fit=crop", desc: "Calabria bergamotu ve kalıcı ambroksan hammaddeli vahşi ve asil koku." },
+            { id: 38, brand: "Tom Ford", name: "Lost Cherry Unisex EDP 50ml", price: 6800, oldPrice: null, cat: "parfum", sub: "Unisex Parfüm", tag: "popular", rating: 4.9, img: "https://images.unsplash.com/photo-1547887537-6158d64c35b3?q=80&w=600&auto=format&fit=crop", desc: "Siyah kiraz, likör ve acı badem notalarından oluşan lüks gurme parfüm." },
+            { id: 39, brand: "Lancome", name: "La Vie Est Belle EDP 100ml", price: 3200, oldPrice: 3800, cat: "parfum", sub: "Kadın Parfüm", tag: "sale", rating: 4.6, img: "https://images.unsplash.com/photo-1594035910387-fea47794261f?q=80&w=600&auto=format&fit=crop", desc: "İris çiçeği ve paçuli esintili, mutluluğun simgesi ikonik kadın kokusu." },
+            { id: 40, brand: "Armani", name: "Acqua Di Gio Homme EDT", price: 2900, oldPrice: null, cat: "parfum", sub: "Erkek Parfüm", tag: "none", rating: 4.5, img: "https://images.unsplash.com/photo-1595425970377-c9703cf48b6d?q=80&w=600&auto=format&fit=crop", desc: "Akdeniz güneşinden ilham alan, efsanevi deniz ve narenciye içerikli erkek parfümü." },
+            { id: 41, brand: "Carolina Herrera", name: "Good Girl EDP 80ml", price: 3600, oldPrice: 4100, cat: "parfum", sub: "Kadın Parfüm", tag: "sale", rating: 4.7, img: "https://images.unsplash.com/photo-1594035910387-fea47794261f?q=80&w=600&auto=format&fit=crop", desc: "Kakaonun mistik çekiciliği ve taze yasemin notaları, ikonik stiletto şişesinde." },
+            { id: 42, brand: "Zara", name: "Bright Rose EDP Kadın", price: 540, oldPrice: null, cat: "parfum", sub: "Kadın Parfüm", tag: "none", rating: 4.1, img: "https://images.unsplash.com/photo-1616683693504-3ea7e9ad6fec?q=80&w=600&auto=format&fit=crop", desc: "Gül ve kimyon karışımlı günlük kullanıma uygun taze ve ekonomik koku." },
+
+            // DERMOKOZMETİK
+            { id: 43, brand: "La Roche-Posay", name: "Effaclar Duo+ Akne Karşıtı Bakım", price: 479, oldPrice: 550, cat: "dermo", sub: "Akne Bakımı", tag: "popular", rating: 4.8, img: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?q=80&w=600&auto=format&fit=crop", desc: "Cilt kusurlarına ve lekelere karşı savaşan, gözenek arındırıcı dermo-jel krem." },
+            { id: 44, brand: "Vichy", name: "Mineral 89 Günlük Nem Bakımı", price: 620, oldPrice: null, cat: "dermo", sub: "Serum", tag: "none", rating: 4.6, img: "https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?q=80&w=600&auto=format&fit=crop", desc: "%89 Vichy mineralli termal suyu ve saf hiyalüronik asit içeren dolgunlaştırıcı jel." },
+            { id: 45, brand: "Avene", name: "Thermal Spring Water Termal Su", price: 210, oldPrice: 260, cat: "dermo", sub: "Yatıştırıcı", tag: "sale", rating: 4.4, img: "https://images.unsplash.com/photo-1556228720-195a672e8a03?q=80&w=600&auto=format&fit=crop", desc: "Hassas ve tahriş olmuş ciltleri anında ferahlatan, mineralli doğal kaynak suyu." },
+            { id: 46, brand: "Bioderma", name: "Sensibio H2O Temizleme Suyu", price: 310, oldPrice: null, cat: "dermo", sub: "Temizleme", tag: "popular", rating: 4.9, img: "https://images.unsplash.com/photo-1626806787426-5910811b6325?q=80&w=600&auto=format&fit=crop", desc: "Cildin doğal bariyerini koruyarak kir ve makyajı temizleyen hassas micellar su." },
+            { id: 47, brand: "Eucerin", name: "Anti-Pigment Leke Gece Kremi", price: 840, oldPrice: 990, cat: "dermo", sub: "Leke Kremi", tag: "sale", rating: 4.5, img: "https://images.unsplash.com/photo-1601612628452-9e99ced43524?q=80&w=600&auto=format&fit=crop", desc: "Thiamidol patentli, koyu lekelerin görünümünü azaltan klinik gece kremi." },
+            { id: 48, brand: "Sebamed", name: "Clear Face Kompakt Akne Sabunu", price: 140, oldPrice: null, cat: "dermo", sub: "Temizleme", tag: "none", rating: 4.1, img: "https://images.unsplash.com/photo-1535585209827-a15fcdbc4c2d?q=80&w=600&auto=format&fit=crop", desc: "pH 5.5 değeriyle cildi kurutmadan siyah nokta ve sivilcelere karşı koruyan bar." },
+            { id: 49, brand: "La Roche-Posay", name: "Anthelios UVMune Fluid SPF50+", price: 549, oldPrice: 650, cat: "dermo", sub: "Güneü Kremi", tag: "popular", rating: 4.9, img: "https://images.unsplash.com/photo-1598440947619-2c35fc9aa908?q=80&w=600&auto=format&fit=crop", desc: "En uzun UV ışınlarına karşı bile tam koruma sağlayan, akışkan tıbbi güneş koruyucu." },
+            { id: 50, brand: "Bioxcin", name: "Quantum Yoğun Saç Dökülmesi Şampuanı", price: 210, oldPrice: null, cat: "dermo", sub: "Saç Sağlığı", tag: "none", rating: 4.3, img: "https://images.unsplash.com/photo-1526947425960-945c6e72858f?q=80&w=600&auto=format&fit=crop", desc: "18 aminoasit içeren, saç dökülmesini engellemeye yardımcı dermo şampuan." }
+        ];
+
+        const reviewerNames = ["Zeynep Y.", "Elif Kaya", "Buse Demir", "Merve Ç.", "Selin Aslan", "Derin K.", "Yağmur Ö.", "Canan T.", "Ebru Yılmaz", "Aslıhan G.", "Burcu K.", "Gözde Ak", "Özlem D.", "Damla Ş.", "Ayşe Nur", "İrem Güneş", "Melis S.", "Gizem T.", "Hilal H.", "Gamze Ulu"];
+        const commentTexts = {
+            makyaj: ["Pigmentasyonu ve kalıcılığı tek kelimeyle harika. Gün boyu tazeleme ihtiyacı hissettirmedi.", "Yapısı yumuşacık ve çok kolay dağılıyor. Paketleme ve hız da harikuladeydi.", "Uzun süredir aradığım o profesyonel bitişi nihayet bu ürünle yakaladım. Kesinlikle şans verilmeli."],
+            cilt: ["Düzenli kullanımda cildimdeki pürüzleri gözle görülür ölçüde azalttı. Bariyerimi hiç yormadı.", "Dokusu hafif, emilimi çok hızlı. Sabahları taze ve canlı bir ciltle uyanıyorum, stok yapacağım."],
+            vucut: ["Kokusu muazzam ve banyodan sonra bile saatlerce teninizde kalıyor. Nemlendirmesi mükemmel.", "Cildimi pamuk gibi yaptı, pul pul dökülmeleri ilk kullanımdan itibaren durdurdu."],
+            sac: ["Saç tellerimi ağırlaştırmadan ipeksi bir yumuşaklık ve harika bir parlaklık kazandırdı.", "Isıl işlemlerden yıpranmış saçlarımı adeta yeniden canlandırdı. Kokusu da çok lüks."],
+            parfum: ["Kokunun yayılımı ve tenimdeki kalıcılığı inanılmaz. Her girdiğim ortamda adı soruluyor.", "Tam bir imza koku! Orijinal ürün güvencesiyle Aura Beauty'den almak harika bir deneyimdi."],
+            dermo: ["Dermatoloğumun tavsiyesiyle başladım. Tıbbi formülü sayesinde sivilce kalıntılarını hızla onardı.", "Cildin sebum dengesini mükemmel ayarlıyor. Klinik sonuçları aynada görebiliyorsunuz."]
+        };
+
+        let cart = [];
+        let selectedMainCat = 'all';
+        let selectedSubCat = 'all';
+        let currentTagFilter = 'all';
+        let activeReviewStars = 5;
+        let currentUser = null;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            checkUserSession();
+            renderStore(products);
+            buildSubCategories();
+        });
+
+        function checkUserSession() {
+            const savedUser = localStorage.getItem('aura_logged_user');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                document.getElementById('authOverlay').style.display = 'none';
+                updateTopBarUI();
+            } else {
+                document.getElementById('authOverlay').style.display = 'flex';
+            }
+        }
+
+        function switchAuthCard(target) {
+            if (target === 'register') {
+                document.getElementById('loginCard').style.display = 'none';
+                document.getElementById('registerCard').style.display = 'block';
+            } else {
+                document.getElementById('registerCard').style.display = 'none';
+                document.getElementById('loginCard').style.display = 'block';
+            }
+        }
+
+        function handleRegister() {
+            const username = document.getElementById('registerUsername').value.trim();
+            const email = document.getElementById('registerEmail').value.trim();
+            const password = document.getElementById('registerPassword').value.trim();
+
+            if (!username || !email || !password) {
+                alert('Lütfen tüm alanları eksiksiz doldurun!');
+                return;
+            }
+
+            let users = JSON.parse(localStorage.getItem('aura_users_db')) || [];
+            if (users.some(u => u.email === email)) {
+                alert('Bu e-posta adresi zaten kayıtlı!');
+                return;
+            }
+
+            const newUser = { username, email, password };
+            users.push(newUser);
+            localStorage.setItem('aura_users_db', JSON.stringify(users));
+
+            currentUser = newUser;
+            localStorage.setItem('aura_logged_user', JSON.stringify(currentUser));
+            
+            showToast("Hesabınız başarıyla oluşturuldu!");
+            document.getElementById('authOverlay').style.display = 'none';
+            updateTopBarUI();
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+
+            if (!email || !password) {
+                alert('Lütfen tüm alanları doldurun!');
+                return;
+            }
+
+            let users = JSON.parse(localStorage.getItem('aura_users_db')) || [];
+            const matchedUser = users.find(u => u.email === email && u.password === password);
+
+            if (matchedUser) {
+                currentUser = matchedUser;
+                localStorage.setItem('aura_logged_user', JSON.stringify(currentUser));
+                
+                showToast("Başarıyla giriş yapıldı!");
+                document.getElementById('authOverlay').style.display = 'none';
+                updateTopBarUI();
+            } else {
+                alert('E-posta veya şifre hatalı! (Önce kayıt olmayı deneyebilirsiniz)');
+            }
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('aura_logged_user');
+            currentUser = null;
+            showToast("Çıkış yapıldı.");
+            document.getElementById('loginEmail').value = '';
+            document.getElementById('loginPassword').value = '';
+            checkUserSession();
+        }
+
+        function updateTopBarUI() {
+            const zone = document.getElementById('userWelcomeZone');
+            if (currentUser) {
+                zone.innerHTML = `<span>Hoş geldin, <b>${currentUser.username}</b></span> <button class="logout-btn" onclick="handleLogout()">Çıkış Yap</button>`;
+            }
+        }
+
+        function showToast(msg) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerText = msg;
+            container.appendChild(toast);
+            setTimeout(() => { toast.remove(); }, 2500);
+        }
+
+        function buildSubCategories() {
+            const list = document.getElementById('subCategoryFilterList');
+            list.innerHTML = '<li class="filter-item active" onclick="selectSubCategory(\'all\', this)">Tümü</li>';
+            let f = selectedMainCat !== 'all' ? products.filter(p => p.cat === selectedMainCat) : products;
+            const subs = [...new Set(f.map(p => p.sub))];
+            subs.forEach(s => {
+                list.innerHTML += `<li class="filter-item" onclick="selectSubCategory('${s}', this)">${s}</li>`;
+            });
+        }
+
+        function selectMainCategory(cat, element) {
+            document.querySelectorAll('#categoryFilterList .filter-item').forEach(i => i.classList.remove('active'));
+            element.classList.add('active');
+            selectedMainCat = cat;
+            selectedSubCat = 'all';
+            currentTagFilter = 'all';
+            showStorePage();
+            buildSubCategories();
+            runFilters();
+        }
+
+        function selectSubCategory(sub, element) {
+            document.querySelectorAll('#subCategoryFilterList .filter-item').forEach(i => i.classList.remove('active'));
+            element.classList.add('active');
+            selectedSubCat = sub;
+            runFilters();
+        }
+
+        function filterByTag(tag) {
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            if(tag === 'popular') document.getElementById('navPop').classList.add('active');
+            if(tag === 'sale') document.getElementById('navSale').classList.add('active');
+            currentTagFilter = tag;
+            showStorePage();
+            runFilters();
+        }
+
+        function runFilters() {
+            let res = [...products];
+            if (selectedMainCat !== 'all') res = res.filter(p => p.cat === selectedMainCat);
+            if (selectedSubCat !== 'all') res = res.filter(p => p.sub === selectedSubCat);
+            if (currentTagFilter !== 'all') res = res.filter(p => p.tag === currentTagFilter);
+            
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            if (query !== '') {
+                res = res.filter(p => p.name.toLowerCase().includes(query) || p.brand.toLowerCase().includes(query));
+            }
+
+            const sort = document.getElementById('sortSelect').value;
+            if (sort === 'low') res.sort((a,b) => a.price - b.price);
+            else if (sort === 'high') res.sort((a,b) => b.price - a.price);
+
+            document.getElementById('matchCounter').innerText = `${res.length} ürün listeleniyor`;
+            renderStore(res);
+        }
+
+        function renderStore(data) {
+            const grid = document.getElementById('productGrid');
+            grid.innerHTML = '';
+            data.forEach(p => {
+                let badgeHtml = '';
+                if(p.tag === 'popular') badgeHtml = `<div class="badge hot">HOT</div>`;
+                else if(p.tag === 'sale') badgeHtml = `<div class="badge sale">SALE</div>`;
+
+                let priceHtml = `<div class="current-price">${p.price} TL</div>`;
+                if(p.oldPrice) {
+                    priceHtml = `<div class="old-price">${p.oldPrice} TL</div><div class="current-price">${p.price} TL</div>`;
+                }
+
+                grid.innerHTML += `
+                    <div class="product-card" onclick="openProductDetail(${p.id})">
+                        ${badgeHtml}
+                        <div class="image-container"><img src="${p.img}" alt="${p.name}"></div>
+                        <span class="brand-tag">${p.brand}</span>
+                        <div class="product-title">${p.name}</div>
+                        <div class="rating">${'★'.repeat(Math.round(p.rating))} <span style="color:#aaa; font-size:11px;">(${p.rating})</span></div>
+                        <div class="price-wrapper">${priceHtml}</div>
+                        <button class="add-to-cart-overlay" onclick="event.stopPropagation(); addToCart(${p.id})">SEPETE EKLE</button>
+                    </div>
+                `;
+            });
+        }
+
+        function getProductComments(product) {
+            let localData = localStorage.getItem(`prod_reviews_${product.id}`);
+            if (localData) {
+                return JSON.parse(localData);
+            }
+
+            let determinedCount = ((product.id * 3) % 4) + 1; 
+            let generated = [];
+            let pool = commentTexts[product.cat] || commentTexts["makyaj"];
+
+            for(let i = 0; i < determinedCount; i++) {
+                let nameIdx = (product.id * (i + 2)) % reviewerNames.length;
+                let textIdx = (product.id + i) % pool.length;
+                let score = 5 - (i % 2);
+
+                generated.push({
+                    user: reviewerNames[nameIdx],
+                    score: score,
+                    text: pool[textIdx]
+                });
+            }
+
+            localStorage.setItem(`prod_reviews_${product.id}`, JSON.stringify(generated));
+            return generated;
+        }
+
+        function openProductDetail(id) {
+            const p = products.find(prod => prod.id === id);
+            const container = document.getElementById('modalDynamicBody');
+            activeReviewStars = 5;
+            
+            let priceHtml = `<span>${p.price} TL</span>`;
+            if(p.oldPrice) {
+                priceHtml = `<span style="text-decoration:line-through; color:#aaa; font-size:18px;">${p.oldPrice} TL</span> <span style="color:var(--wm-green);">${p.price} TL</span>`;
+            }
+
+            let currentComments = getProductComments(p);
+
+            container.innerHTML = `
+                <div class="modal-main-row">
+                    <div class="modal-gallery">
+                        <img src="${p.img}" alt="${p.name}">
+                    </div>
+                    <div class="modal-info-side">
+                        <span class="brand-tag" style="font-size:13px;">${p.brand}</span>
+                        <h2 style="font-size:26px; color:var(--wm-dark); margin-top:5px;">${p.name}</h2>
+                        <div class="rating" style="font-size:14px; margin:10px 0;">${'★'.repeat(Math.round(p.rating))} (${p.rating} / 5)</div>
+                        
+                        <div class="modal-price-box">${priceHtml}</div>
+                        
+                        <p style="color:#666; font-size:14px; line-height:1.6;">${p.desc} En yüksek kalitede sunulan %100 orijinal içerikli kişisel bakım ürünü.</p>
+                        
+                        <div class="modal-qty-row">
+                            <div class="qty-input-box">
+                                <button onclick="adjustDetailQty(-1)">-</button>
+                                <input type="text" id="detailQty" value="1" readonly>
+                                <button onclick="adjustDetailQty(1)">+</button>
+                            </div>
+                            <button class="add-to-cart-overlay" style="padding:12px 30px; width:auto;" onclick="addDetailToCart(${p.id})">SEPETE EKLE</button>
+                            <button class="add-to-cart-overlay" style="padding:12px 20px; width:auto; background:#a8a29e;" onclick="directPurchase(${p.id})">HEMEN AL</button>
+                        </div>
+                        <div style="font-size:13px; color:var(--text-muted);">Kategori: <b>${p.sub}</b></div>
+                    </div>
+                </div>
+
+                <div class="tabs-header">
+                    <button class="tab-btn active" id="tabDescBtn" onclick="switchTab('desc')">Ürün Açıklaması</button>
+                    <button class="tab-btn" id="tabReviewBtn" onclick="switchTab('review')">Değerlendirmeler (${currentComments.length})</button>
+                </div>
+
+                <div class="tab-content-panel active" id="panelDesc">
+                    <h3 style="text-transform: uppercase; color: var(--wm-dark); margin-bottom: 10px;">PREMİUM FORMÜL İLE DERİNLEMESİNE ETKİ</h3>
+                    <p><b>${p.brand}</b> laboratuvarlarında titizlikle geliştirilen <b>${p.name}</b>, kendi kategorisinde standartları yeniden belirliyor. En yüksek kalitede bileşenler ve zenginleştirilmiş özel formülü sayesinde, uygulandığı andan itibaren mükemmel bir bütünlük sağlar.</p>
+                </div>
+
+                <div class="tab-content-panel" id="panelReview">
+                    <div id="commentsWrapper">
+                        ${currentComments.map(c => `
+                            <div class="review-card">
+                                <div style="display:flex; justify-content:space-between; font-weight:700;">
+                                    <span>${c.user}</span>
+                                    <span style="color:#fbbf24; margin-left:auto;">${'★'.repeat(c.score)}</span>
+                                </div>
+                                <p style="color:#555; font-size:13px; margin-top:5px;">${c.text}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div style="margin-top:25px; border-top:1px solid var(--wm-border); padding-top:20px;">
+                        <h4 style="margin-bottom:10px;">Yeni Yorum Ekle</h4>
+                        <label style="font-size:13px; font-weight:700; color:var(--text-muted);">Puanınızı Seçin:</label>
+                        <div class="star-rating-select" id="starSelector">
+                            <span class="star active" onclick="setModalReviewStars(1)">★</span>
+                            <span class="star active" onclick="setModalReviewStars(2)">★</span>
+                            <span class="star active" onclick="setModalReviewStars(3)">★</span>
+                            <span class="star active" onclick="setModalReviewStars(4)">★</span>
+                            <span class="star active" onclick="setModalReviewStars(5)">★</span>
+                        </div>
+                        <textarea id="newCommentText" rows="3" placeholder="Yorumunuzu buraya yazın..." style="width:100%; padding:10px; border:1px solid var(--wm-border); outline:none; font-size:13px;"></textarea>
+                        <button class="add-to-cart-overlay" style="width:auto; margin-top:10px; padding:10px 25px;" onclick="submitCustomReview(${p.id})">Yorumu Gönder</button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('productDetailModal').style.display = 'block';
+            document.getElementById('globalBlur').classList.add('show');
+        }
+
+        function adjustDetailQty(val) {
+            let input = document.getElementById('detailQty');
+            let curr = parseInt(input.value) + val;
+            if(curr > 0) input.value = curr;
+        }
+
+        function setModalReviewStars(score) {
+            activeReviewStars = score;
+            const stars = document.querySelectorAll('#starSelector .star');
+            stars.forEach((s, idx) => {
+                if(idx < score) s.classList.add('active');
+                else s.classList.remove('active');
+            });
+        }
+
+        function submitCustomReview(productId) {
+            const txt = document.getElementById('newCommentText').value.trim();
+            if(!txt) { alert('Lütfen yorum metni girin!'); return; }
+            
+            let currentList = getProductComments(products.find(p => p.id === productId));
+            const authorName = currentUser ? currentUser.username : "Anonim Üye";
+
+            currentList.push({ user: authorName, score: activeReviewStars, text: txt });
+            localStorage.setItem(`prod_reviews_${productId}`, JSON.stringify(currentList));
+            
+            showToast("Yorumunuz hesabınız adıyla kaydedildi!");
+            openProductDetail(productId);
+            switchTab('review');
+        }
+
+        function switchTab(type) {
+            document.getElementById('tabDescBtn').classList.remove('active');
+            document.getElementById('tabReviewBtn').classList.remove('active');
+            document.getElementById('panelDesc').classList.remove('active');
+            document.getElementById('panelReview').classList.remove('active');
+
+            if(type === 'desc') {
+                document.getElementById('tabDescBtn').classList.add('active');
+                document.getElementById('panelDesc').classList.add('active');
+            } else {
+                document.getElementById('tabReviewBtn').classList.add('active');
+                document.getElementById('panelReview').classList.add('active');
+            }
+        }
+
+        function showAboutPage() {
+            document.getElementById('mainStoreContent').style.display = 'none';
+            document.getElementById('aboutSection').style.display = 'block';
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+        }
+
+        function showStorePage() {
+            document.getElementById('mainStoreContent').style.display = 'grid';
+            document.getElementById('aboutSection').style.display = 'none';
+            document.getElementById('navHome').classList.add('active');
+        }
+
+        function addToCart(id) {
+            const p = products.find(prod => prod.id === id);
+            const exist = cart.find(c => c.id === id);
+            if(exist) exist.qty++; else cart.push({...p, qty: 1});
+            showToast(`${p.name} sepete eklendi.`);
+            updateCartState();
+        }
+
+        function addDetailToCart(id) {
+            const qty = parseInt(document.getElementById('detailQty').value);
+            const p = products.find(prod => prod.id === id);
+            const exist = cart.find(c => c.id === id);
+            if(exist) exist.qty += qty; else cart.push({...p, qty: qty});
+            showToast(`${qty} adet ${p.name} sepete eklendi.`);
+            updateCartState();
+        }
+
+        function directPurchase(id) {
+            closeAllPanels();
+            const p = products.find(prod => prod.id === id);
+            cart = [{...p, qty: 1}];
+            updateCartState();
+            openCheckoutModal();
+        }
+
+        function toggleCartSidebar() {
+            document.getElementById('sidebarCart').classList.toggle('open');
+            document.getElementById('globalBlur').classList.toggle('show');
+        }
+
+        function alterQty(id, delta) {
+            const target = cart.find(c => c.id === id);
+            if(!target) return;
+            target.qty += delta;
+            if(target.qty <= 0) cart = cart.filter(c => c.id !== id);
+            updateCartState();
+        }
+
+        function updateCartState() {
+            let count = 0; let total = 0;
+            const list = document.getElementById('cartItemsList');
+            list.innerHTML = '';
+            cart.forEach(c => {
+                count += c.qty; total += c.price * c.qty;
+                list.innerHTML += `
+                    <li class="item-card">
+                        <div style="text-align:left;">
+                            <h4 style="font-size:13px; max-width:220px; color:var(--wm-dark);">${c.name}</h4>
+                            <p style="font-size:12px; color:var(--wm-green); font-weight:700;">${c.price} TL</p>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <button style="padding:2px 6px; cursor:pointer;" onclick="alterQty(${c.id}, -1)">-</button>
+                            <span style="font-size:13px; font-weight:700;">${c.qty}</span>
+                            <button style="padding:2px 6px; cursor:pointer;" onclick="alterQty(${c.id}, 1)">+</button>
+                        </div>
+                    </li>
+                `;
+            });
+            document.getElementById('cartCount').innerText = count;
+            document.getElementById('cartTotal').innerText = total;
+            document.getElementById('modalTotal').innerText = total;
+        }
+
+        function openCheckoutModal() {
+            if(cart.length === 0) { alert('Sepetiniz boş!'); return; }
+            document.getElementById('sidebarCart').classList.remove('open');
+            document.getElementById('checkoutModal').style.display = 'block';
+            document.getElementById('globalBlur').classList.add('show');
+        }
+
+        function executeFinalOrder() {
+            if(!document.getElementById('clientName').value || !document.getElementById('clientAddress').value) { alert('Lütfen zorunlu alanları doldurun.'); return; }
+            alert('Siparişiniz başarıyla oluşturuldu!');
+            cart = []; updateCartState(); closeAllPanels();
+        }
+
+        function closeAllPanels() {
+            document.getElementById('sidebarCart').classList.remove('open');
+            document.getElementById('productDetailModal').style.display = 'none';
+            document.getElementById('checkoutModal').style.display = 'none';
+            document.getElementById('globalBlur').classList.remove('show');
+        }
+    </script>
+</body>
+</html>
